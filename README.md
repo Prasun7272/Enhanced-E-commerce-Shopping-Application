@@ -1,6 +1,6 @@
 # Enhanced E-commerce Shopping Application
 
-An interactive Python e-commerce portfolio project, extending the original object-oriented shopping-cart exercise into a local demo store with a persistent SQLite backend and a Streamlit interface.
+An interactive Python e-commerce portfolio project with a persistent SQLite backend and a Streamlit interface.
 
 ## Features
 
@@ -48,8 +48,6 @@ Open the local URL printed by Streamlit (usually http://localhost:8501). The SQL
 - `app.py`: Streamlit user interface and session-specific cart.
 - `store.py`: catalog, pricing, stock validation, transactional checkout, recommendations, and SQL analytics.
 - `tests/test_store.py`: standard-library unit tests using isolated temporary databases.
-- `main.py`: unchanged original object-oriented demonstration.
-- `Project Report.pdf`: original project report.
 
 Money is stored as integer cents to avoid floating-point rounding errors. Shipping is $5.99 for physical orders below $75 after discounts; digital-only orders ship free. The recommendation system is a deterministic content-based heuristic, not a trained ML model.
 
