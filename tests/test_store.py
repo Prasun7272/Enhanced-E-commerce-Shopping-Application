@@ -40,6 +40,32 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.store.orders(), [])
         self.assertEqual(self.store.catalog()[0]["stock"], 15)
 
+    def test_discount_can_change_shipping_eligibility(self):
+        original = self.store.quote({1: 1})
+        discounted = self.store.quote({1: 1}, " SAVE10 ")
+        self.assertEqual(original["shipping"], 0)
+        self.assertEqual(discounted["discount"], 800)
+        self.assertEqual(discounted["shipping"], 599)
+        self.assertEqual(discounted["total"], 7798)
+
+    def test_mixed_cart_rejected_without_partial_checkout(self):
+        with self.assertRaises(ValueError):
+            self.store.checkout({3: 2, 7: 11})
+        self.assertEqual(self.store.orders(), [])
+        self.assertEqual(self.store.catalog()[2]["stock"], 25)
+        self.assertEqual(self.store.analytics()["units"], 0)
+
+    def test_analytics_reconciles_order_and_item_totals(self):
+        self.store.checkout({3: 2, 4: 1}, "SAVE20")
+        stats = self.store.analytics()
+        quote_subtotal = 8997
+        self.assertEqual(stats["discounts"], 1799)
+        self.assertEqual(stats["revenue"], quote_subtotal - 1799 + 599)
+        self.assertEqual(sum(row["gross_sales"] for row in stats["categories"]),
+                         quote_subtotal)
+        self.assertEqual(sum(row["revenue"] for row in stats["daily"]), stats["revenue"])
+        self.assertEqual(stats["top_products"][0]["units"], 2)
+
     def test_recommendations(self):
         result = self.store.recommendations({4: 1})
         self.assertEqual([p["id"] for p in result[:2]], [5, 6])

@@ -45,6 +45,8 @@ if page == "Shop":
     shown.sort(key=lambda p: p["name"] if sort == "Name" else p["price"],
                reverse=sort == "Price: high to low")
     st.caption(f"{len(shown)} products")
+    if not shown:
+        st.info("No products match your filters. Try another search or category.")
     for i in range(0, len(shown), 3):
         for col, product in zip(st.columns(3), shown[i:i+3]):
             with col:
@@ -117,10 +119,11 @@ else:
     st.header("Sales and inventory dashboard")
     data = store.analytics()
     a, b, c, d = st.columns(4)
-    a.metric("Demo revenue", money(data["revenue"]))
+    a.metric("Demo order revenue", money(data["revenue"]))
     b.metric("Orders", data["orders"])
     c.metric("Units sold", data["units"])
     d.metric("Average order value", money(data["revenue"] / data["orders"]) if data["orders"] else "$0.00")
+    st.caption("Order revenue includes shipping and excludes discounts. All figures are simulated.")
     if data["orders"]:
         st.subheader("Revenue by day (USD)")
         st.line_chart([{"Day": row["day"], "Revenue": row["revenue"] / 100}
@@ -135,5 +138,6 @@ else:
     st.subheader("Inventory")
     st.dataframe([{"Product": p["name"], "Type": p["kind"],
                    "Stock": "Unlimited" if p["stock"] is None else str(p["stock"]),
-                   "Status": "Low stock" if p["stock"] is not None and p["stock"] <= 5 else "Available"}
+                   "Status": ("Out of stock" if p["stock"] == 0 else
+                              "Low stock" if p["stock"] is not None and p["stock"] <= 5 else "Available")}
                   for p in products], hide_index=True, use_container_width=True)
